@@ -1,0 +1,30 @@
+# Secrets — jamais commités
+.env
+.env.*
+!.env.example
+/etc/react-ctf-secrets.json
+
+# Dépendances
+node_modules/
+
+# Données runtime du lab (générées)
+/var/lib/react-ctf/
+players_state.json
+activity.log.json
+public_feed.json
+executed_cmds.json
+backups/
+
+# Logs & temporaires
+*.log
+/tmp/
+npm-debug.log*
+
+# Binaires téléchargés
+*.deb
+
+# OS / éditeurs
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

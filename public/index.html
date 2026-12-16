@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NexusPortal — Connexion</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <div class="bg-grid"></div>
+  <div id="toast-container" style="position:fixed;top:20px;right:20px;z-index:999;display:flex;flex-direction:column;gap:10px;"></div>
+  <div class="auth-container">
+    <div class="auth-card">
+      <div class="brand">
+        <div class="brand-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M12 2L2 7l10 5 10-5-10-5z"/>
+            <path d="M2 17l10 5 10-5"/>
+            <path d="M2 12l10 5 10-5"/>
+          </svg>
+        </div>
+        <h1>NexusPortal</h1>
+        <p>Plateforme sécurisée d'accès aux ressources</p>
+      </div>
+
+      <div id="join-box" class="auth-form">
+        <div class="field">
+          <label for="pseudo">Pseudo de joueur</label>
+          <div class="input-wrapper">
+            <svg class="input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/>
+              <circle cx="12" cy="7" r="4"/>
+            </svg>
+            <input type="text" id="pseudo" placeholder="Votre pseudo" required>
+          </div>
+        </div>
+        <button type="button" class="btn-submit" onclick="joinCTF()">
+          <span>Entrer dans le CTF</span>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M5 12h14M12 5l7 7-7 7"/>
+          </svg>
+        </button>
+        <p id="join-msg" style="font-size:13px; text-align:center;"></p>
+      </div>
+
+      <div id="login-box" class="auth-form" style="display:none;">
+        <div id="timer-box" style="text-align:center; font-size:13px; color:#94a3b8; background:rgba(30,41,59,0.7); padding:8px; border-radius:8px; border:1px solid rgba(71,85,105,0.4);">
+          Temps écoulé : <strong id="timer-display" style="color:#60a5fa; font-size:15px;">00:00</strong>
+        </div>
+        <div id="stats-box" style="display:grid; grid-template-columns:1fr 1fr; gap:6px; background:rgba(30,41,59,0.5); padding:10px; border-radius:8px; border:1px solid rgba(71,85,105,0.3); font-size:12px; color:#cbd5e1;">
+          <div>LOGIN : <strong id="stat-login" style="color:#fcd34d;">0</strong></div>
+          <div>SQLi : <strong id="stat-sqli" style="color:#fca5a5;">0</strong></div>
+          <div>RSC : <strong id="stat-rsc" style="color:#fca5a5;">0</strong></div>
+          <div>RCE : <strong id="stat-rce" style="color:#86efac;">0</strong></div>
+        </div>
+        <div id="badges-box" style="display:flex; flex-wrap:wrap; gap:6px; justify-content:center;"></div>
+        <div id="login-error" style="display:none; background: rgba(239,68,68,0.15); border: 1px solid rgba(239,68,68,0.5); color: #fca5a5; padding: 12px; border-radius: 10px; text-align: center; font-size: 14px; font-weight: 600;">
+          Identifiants incorrects
+        </div>
+        <form id="login-form" class="auth-form">
+          <div class="field">
+            <label for="email">Adresse e-mail</label>
+            <div class="input-wrapper">
+              <svg class="input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <rect x="2" y="4" width="20" height="16" rx="2"/>
+                <path d="M22 6l-10 7L2 6"/>
+              </svg>
+              <input type="email" id="email" name="email" placeholder="vous@entreprise.com" required autocomplete="email">
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="password">Mot de passe</label>
+            <div class="input-wrapper">
+              <svg class="input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <rect x="3" y="11" width="18" height="11" rx="2"/>
+                <path d="M7 11V7a5 5 0 0110 0v4"/>
+              </svg>
+              <input type="password" id="password" name="password" placeholder="••••••••••••" required autocomplete="current-password">
+            </div>
+          </div>
+
+          <div class="form-row">
+            <label class="checkbox">
+              <input type="checkbox" name="remember">
+              <span>Se souvenir de moi</span>
+            </label>
+            <a href="#" class="link">Mot de passe oublié ?</a>
+          </div>
+
+          <button type="submit" class="btn-submit">
+            <span>Se connecter</span>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M5 12h14M12 5l7 7-7 7"/>
+            </svg>
+          </button>
+        </form>
+
+        <div class="ctf-section">
+          <button type="button" class="btn-context" onclick="document.getElementById('ctf-modal').style.display='flex'">
+            Contexte du CTF
+          </button>
+          <button type="button" class="btn-context btn-hint" onclick="requestHint()">
+            Demander un indice
+          </button>
+          <button type="button" class="btn-context btn-winners" onclick="openWinners()">
+            Voir les gagnants
+          </button>
+          <button type="button" class="btn-context" onclick="document.getElementById('feed-modal').style.display='flex'; loadFeed();">
+            Fil d'activité
+          </button>
+          <button type="button" class="btn-context" onclick="document.getElementById('rules-modal').style.display='flex'">
+            Règles du CTF
+          </button>
+        </div>
+        <div id="hint-box" style="display:none; background:rgba(139,92,246,0.12); border:1px solid rgba(139,92,246,0.4); color:#ddd6fe; padding:12px; border-radius:10px; font-size:13px; line-height:1.5;">
+          <strong>Indice <span id="hint-num"></span> :</strong> <span id="hint-text"></span>
+        </div>
+      </div>
+
+      <div class="auth-footer">
+        <p>Connecté en tant que <strong id="current-pseudo"></strong></p>
+      </div>
+    </div>
+  </div>
+
+  <div id="ctf-modal" class="modal-overlay" style="display:none" onclick="if(event.target===this)this.style.display='none'">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2>Contexte du CTF</h2>
+        <button class="modal-close" onclick="document.getElementById('ctf-modal').style.display='none'">&times;</button>
+      </div>
+      <div class="modal-body">
+        <p><strong>Nom :</strong> NexusPortal</p>
+        <p><strong>Niveau :</strong> Critique</p>
+        <p><strong>Type :</strong> Sécurité Web / Application</p>
+        <p><strong>Scénario :</strong> NexusPortal est un portail interne accessible sur le port 3000. Il expose une page de connexion classique ainsi qu'un service SSH. Votre mission est de compromettre ce serveur cible, d'obtenir un accès et de récupérer le flag caché dans l'espace utilisateur. Un indice vous indique que le site repose sur une version récente de React avec Server Components.</p>
+        <p><strong>Objectif :</strong> Compromettre le site et récupérer le fichier flag.txt situé dans /home/user/.</p>
+        <p><strong>Bonus :</strong> Exécuter 'id' sur le serveur et valider le flag bonus.</p>
+        <p><strong>Format du flag :</strong> FLAG{...}</p>
+      </div>
+    </div>
+  </div>
+
+  <div id="rules-modal" class="modal-overlay" style="display:none" onclick="if(event.target===this)this.style.display='none'">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2>Règles du CTF</h2>
+        <button class="modal-close" onclick="document.getElementById('rules-modal').style.display='none'">&times;</button>
+      </div>
+      <div class="modal-body">
+        <p><strong>Périmètre autorisé :</strong> uniquement le site exposé sur le port 3000 (NexusPortal) et les fichiers du lab.</p>
+        <p><strong>Interdit :</strong> DoS/DDoS sur l'infrastructure ngrok ou l'hébergeur, attaques sur les autres joueurs, scan massif hors cible.</p>
+        <p><strong>Objectif :</strong> trouver la faille, lire /home/user/flag.txt, puis soumettre le flag principal. Le bonus consiste à exécuter <code>id</code> via la faille et valider le flag bonus.</p>
+        <p><strong>Fair-play :</strong> pas de partage direct du flag, pas de modification du serveur.</p>
+        <p><strong>Astuce :</strong> le bouton "Demander un indice" débloque des pistes progressives.</p>
+      </div>
+    </div>
+  </div>
+
+  <div id="winners-modal" class="modal-overlay" style="display:none" onclick="if(event.target===this)this.style.display='none'">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2>Classement des gagnants</h2>
+        <button class="modal-close" onclick="document.getElementById('winners-modal').style.display='none'">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div id="winners-list">Chargement...</div>
+        <hr style="border-color: rgba(71,85,105,0.3); margin: 10px 0;">
+        <p><strong>Soumettre votre réussite :</strong></p>
+        <input type="text" id="winner-pseudo" placeholder="Votre pseudo" style="width:100%; padding:10px; border-radius:8px; border:1px solid #334155; background:#1e293b; color:#f1f5f9; margin-bottom:8px;">
+        <input type="text" id="winner-flag" placeholder="FLAG{...}" style="width:100%; padding:10px; border-radius:8px; border:1px solid #334155; background:#1e293b; color:#f1f5f9; margin-bottom:8px;">
+        <button class="btn-submit" onclick="submitWinner()">Valider le flag</button>
+        <p id="winner-msg" style="margin-top:10px; font-size:13px;"></p>
+      </div>
+    </div>
+  </div>
+
+  <div id="feed-modal" class="modal-overlay" style="display:none" onclick="if(event.target===this)this.style.display='none'">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2>Fil d'activité</h2>
+        <button class="modal-close" onclick="document.getElementById('feed-modal').style.display='none'">&times;</button>
+      </div>
+      <div class="modal-body" id="feed-list">Chargement...</div>
+    </div>
+  </div>
+
+  <script>
+    let joinedAt = null;
+    let timerInterval = null;
+    let statsInterval = null;
+    let lastBadges = [];
+
+    function showToast(message, color = '#3b82f6') {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      toast.style.cssText = `background:rgba(17,24,39,0.95);border:1px solid ${color};color:#f8fafc;padding:12px 18px;border-radius:10px;font-size:13px;font-weight:600;box-shadow:0 8px 24px rgba(0,0,0,0.5);animation:fadeIn 0.3s ease-out;`;
+      toast.textContent = message;
+      container.appendChild(toast);
+      setTimeout(() => { toast.style.opacity = '0'; toast.style.transition = 'opacity 0.4s'; setTimeout(() => toast.remove(), 400); }, 3500);
+    }
+
+    function formatTime(ms) {
+      const s = Math.floor(ms / 1000);
+      const m = Math.floor(s / 60);
+      const sec = s % 60;
+      return String(m).padStart(2, '0') + ':' + String(sec).padStart(2, '0');
+    }
+
+    function startTimer(ts) {
+      joinedAt = ts || Date.now();
+      if (timerInterval) clearInterval(timerInterval);
+      const update = () => {
+        const el = document.getElementById('timer-display');
+        if (el) el.textContent = formatTime(Date.now() - joinedAt);
+      };
+      update();
+      timerInterval = setInterval(update, 1000);
+    }
+
+    function renderBadges(badges) {
+      const box = document.getElementById('badges-box');
+      if (!box) return;
+      const newBadges = (badges || []).filter(b => !lastBadges.includes(b));
+      newBadges.forEach(b => showToast('Badge débloqué : ' + b, '#a855f7'));
+      lastBadges = badges || [];
+      box.innerHTML = lastBadges.map(b => `<span style="background:rgba(59,130,246,0.2);border:1px solid rgba(59,130,246,0.4);color:#93c5fd;padding:3px 8px;border-radius:6px;font-size:11px;font-weight:700;">${b}</span>`).join('');
+    }
+
+    async function pollStats() {
+      const pseudo = localStorage.getItem('ctf_pseudo');
+      if (!pseudo) return;
+      try {
+        const res = await fetch('/api/me?pseudo=' + encodeURIComponent(pseudo));
+        const d = await res.json();
+        if (!d.ok) return;
+        document.getElementById('stat-login').textContent = d.loginAttempts || 0;
+        document.getElementById('stat-sqli').textContent = d.sqlAttempts || 0;
+        document.getElementById('stat-rsc').textContent = d.rscAttempts || 0;
+        document.getElementById('stat-rce').textContent = d.exploits || 0;
+        renderBadges(d.badges);
+      } catch {}
+    }
+
+    function startStatsPolling() {
+      pollStats();
+      if (statsInterval) clearInterval(statsInterval);
+      statsInterval = setInterval(pollStats, 2000);
+    }
+
+    const savedPseudo = localStorage.getItem('ctf_pseudo');
+    if (savedPseudo) {
+      document.getElementById('join-box').style.display = 'none';
+      document.getElementById('login-box').style.display = 'flex';
+      document.getElementById('current-pseudo').textContent = savedPseudo;
+      document.getElementById('winner-pseudo').value = savedPseudo;
+      fetch('/api/hint?pseudo=' + encodeURIComponent(savedPseudo))
+        .then(r => r.json())
+        .then(d => {
+          if (d.joinedAt) startTimer(d.joinedAt);
+          if (d.badges) renderBadges(d.badges);
+          if (d.hintIndex > 0 && d.hint) {
+            document.getElementById('hint-box').style.display = 'block';
+            document.getElementById('hint-num').textContent = d.hintIndex + '/' + d.totalHints;
+            document.getElementById('hint-text').textContent = d.hint;
+          }
+        });
+      startStatsPolling();
+    }
+
+    document.getElementById('login-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const email = document.getElementById('email').value;
+      const password = document.getElementById('password').value;
+      const pseudo = localStorage.getItem('ctf_pseudo') || '';
+      const errBox = document.getElementById('login-error');
+      const res = await fetch('/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+        body: JSON.stringify({ email, password, pseudo })
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        errBox.style.display = 'block';
+        errBox.textContent = data.error || 'Identifiants incorrects';
+        showToast('Échec de connexion', '#ef4444');
+        pollStats();
+      }
+    });
+
+    async function joinCTF() {
+      const pseudo = document.getElementById('pseudo').value.trim();
+      const msg = document.getElementById('join-msg');
+      if (pseudo.length < 2) {
+        msg.style.color = '#f87171';
+        msg.textContent = 'Pseudo trop court';
+        return;
+      }
+      const res = await fetch('/api/join', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ pseudo })
+      });
+      const data = await res.json();
+      if (data.ok) {
+        localStorage.setItem('ctf_pseudo', data.pseudo);
+        document.getElementById('join-box').style.display = 'none';
+        document.getElementById('login-box').style.display = 'flex';
+        document.getElementById('current-pseudo').textContent = data.pseudo;
+        document.getElementById('winner-pseudo').value = data.pseudo;
+        startTimer(data.joinedAt);
+        renderBadges(data.badges);
+        startStatsPolling();
+        showToast('Bienvenue ' + data.pseudo + ' !', '#22c55e');
+      } else {
+        msg.style.color = '#f87171';
+        msg.textContent = data.error;
+      }
+    }
+
+    async function requestHint() {
+      const pseudo = localStorage.getItem('ctf_pseudo') || document.getElementById('pseudo').value.trim();
+      if (!pseudo) return;
+      const res = await fetch('/api/hint', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ pseudo })
+      });
+      const data = await res.json();
+      if (data.ok && data.hint) {
+        document.getElementById('hint-box').style.display = 'block';
+        document.getElementById('hint-num').textContent = data.hintIndex + '/' + data.totalHints;
+        document.getElementById('hint-text').textContent = data.hint;
+        renderBadges(data.badges);
+        showToast('Indice ' + data.hintIndex + '/' + data.totalHints, '#f59e0b');
+      }
+    }
+
+    async function loadFeed() {
+      const res = await fetch('/api/feed');
+      const feed = await res.json();
+      const el = document.getElementById('feed-list');
+      el.innerHTML = feed.length
+        ? feed.slice().reverse().map(f => `<p style="font-size:13px; padding:6px 0; border-bottom:1px solid rgba(71,85,105,0.2);"><span style="color:#64748b;">${f.time}</span> <strong style="color:#93c5fd;">${f.actor}</strong> ${f.text}</p>`).join('')
+        : '<p style="color:#94a3b8;">Aucune activité récente.</p>';
+    }
+
+    async function openWinners() {
+      document.getElementById('winners-modal').style.display = 'flex';
+      const res = await fetch('/winners');
+      const winners = await res.json();
+      const list = document.getElementById('winners-list');
+      if (winners.length === 0) {
+        list.innerHTML = '<p style="color:#94a3b8;">Aucun gagnant pour le moment.</p>';
+      } else {
+        list.innerHTML = winners.map((w, i) => {
+          const timeStr = w.elapsedMs !== undefined ? formatTime(w.elapsedMs) : '--:--';
+          const tag = w.bonus ? ' [BONUS]' : '';
+          const b = (w.badges || []).join(', ');
+          const susp = w.suspicious ? ' <span style="color:#f87171;font-size:11px;">[SUSPECT]</span>' : '';
+          return `<p>🏆 <strong>#${i+1} ${w.pseudo}${tag}</strong>${susp} <span style="color:#60a5fa;font-size:12px;">⏱ ${timeStr}</span> <span style="color:#94a3b8; font-size:12px;">— ${new Date(w.date).toLocaleString('fr-FR')}</span><br><span style="font-size:11px;color:#86efac;">${b}</span></p>`;
+        }).join('');
+      }
+    }
+
+    async function submitWinner() {
+      const pseudo = document.getElementById('winner-pseudo').value || localStorage.getItem('ctf_pseudo');
+      const flag = document.getElementById('winner-flag').value;
+      const msg = document.getElementById('winner-msg');
+      const res = await fetch('/winners', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ pseudo, flag })
+      });
+      const data = await res.json();
+      if (data.ok) {
+        msg.style.color = '#4ade80';
+        msg.textContent = data.bonus ? 'Flag bonus validé !' : 'Flag validé ! Vous êtes dans le classement.';
+        showToast(data.bonus ? 'Flag bonus validé !' : 'Flag principal validé !', '#22c55e');
+        openWinners();
+        pollStats();
+      } else {
+        msg.style.color = '#f87171';
+        msg.textContent = data.error || 'Erreur';
+        showToast('Flag invalide', '#ef4444');
+      }
+    }
+  </script>
+</body>
+</html>
